@@ -1,0 +1,197 @@
+:root {
+  color-scheme: light dark;
+  --ink: #191a1d;
+  --soft: #55575d;
+  --ground: #f1efed;
+  --sky: #ebe6e5;
+  --rule: rgba(25, 26, 29, .14);
+  --press: rgba(25, 26, 29, .08);
+  --solid: #191a1d;
+  --on-solid: #fff;
+  --paper: #eff0f2;
+  --dot: rgba(82, 96, 113, .2);
+  --pen: #1f2937;
+  --axis: #8a929d;
+  --red: #ff4b33;
+}
+/* 深色的几屏在两种模式下都一样。 */
+.pause, .fade, .private { --ink: #f5f4f2; --soft: #a5a7ad; --rule: #2b2e35 }
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #f5f4f2;
+    --soft: #a8aab0;
+    --ground: #1f2024;
+    --sky: #18181a;
+    --rule: rgba(255, 255, 255, .16);
+    --press: rgba(255, 255, 255, .12);
+    --solid: #f5f4f2;
+    --on-solid: #191a1d;
+    --paper: #202730;
+    --dot: rgba(255, 255, 255, .15);
+    --pen: #fff;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0 }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth }
+body {
+  font: 400 19px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--ink); background: var(--ground);
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+html[lang=en] [lang=zh-Hans], html[lang=zh-Hans] [lang=en] { display: none }
+img, svg { display: block }
+a { color: inherit }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 4px; border-radius: 4px }
+
+section { position: relative; color: var(--ink); overflow: hidden }
+.say { text-align: center; padding: 0 20px; position: relative; z-index: 1 }
+h1, h2 { font-weight: 600; line-height: 1.14; text-wrap: balance }
+h1 { font-size: clamp(44px, 6vw, 92px) }
+h2 { font-size: clamp(34px, 4.7vw, 68px) }
+html[lang=zh-Hans] :is(h1, h2) { letter-spacing: .01em }
+/* 中文只在标点和空格处换行，不拆词。 */
+html[lang=zh-Hans] .say { word-break: keep-all; overflow-wrap: anywhere }
+html[lang=en] :is(h1, h2) { letter-spacing: -.022em }
+.say p { color: var(--soft); max-width: 35em; margin: 20px auto 0; text-wrap: balance }
+.store {
+  display: inline-block; margin-top: 28px; padding: 0 22px; height: 46px; line-height: 46px;
+  border-radius: 10px; font-size: 17px; font-weight: 500; text-decoration: none;
+  background: var(--press); color: var(--ink);
+}
+.store.live { background: var(--solid); color: var(--on-solid) }
+.store.live:hover { opacity: .86 }
+
+/* 笔迹 */
+.ink { overflow: visible }
+.ink .s { fill: none; stroke-linecap: round; stroke-linejoin: round }
+.ink text { font-family: system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; font-weight: 500 }
+@keyframes write { 0% { stroke-dashoffset: 1; opacity: 0 } 1% { opacity: 1 } to { stroke-dashoffset: 0; opacity: 1 } }
+@keyframes show { from { opacity: 0 } }
+.motion [data-scene]:not(.in) .ink :is(.s, .t) { opacity: 0 }
+.motion .in .ink .s { stroke-dasharray: 1 2; animation: write var(--d) var(--t) cubic-bezier(.45, .1, .4, 1) both }
+.motion .in .ink .t { animation: show .3s var(--t) both }
+
+/* 1 首屏 */
+.hero { background: var(--sky); height: calc(404px + 36.8vw) } /* 箭头顶端离照片底边 36.8vw，始终留在按钮下方 */
+nav { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; height: 62px; padding: 0 32px; font-size: 15px }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 17px; text-decoration: none }
+.links { display: flex; align-items: center; gap: 22px }
+.links a { text-decoration: none }
+.links :is(a, button) { opacity: .74 }
+.links :is(a, button):hover { opacity: 1 }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer }
+.hero .bar { position: absolute; z-index: 2; top: 1px; left: 50%; transform: translateX(-50%); width: 664px; height: auto; max-width: calc(100vw - 12px) }
+.hero .say { padding-top: 52px }
+.photo { position: absolute; bottom: 0; left: 50%; width: 100vw; aspect-ratio: 16/10; transform: translateX(-50%) }
+.photo img { width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: linear-gradient(transparent, #000 14%); mask-image: linear-gradient(transparent, #000 14%) }
+.photo .ink { position: absolute; inset: 0; width: 100%; height: 100% }
+
+/* 2 暂停。--u 是 1280 宽画面里的一个点。 */
+.pause { background: #0c0d0f; padding-top: 124px }
+.pane { margin-top: 64px; background: #15171b; border-top: 1px solid #2b2e35 }
+.stage { container-type: inline-size; max-width: 1280px; margin: 0 auto }
+.editor { --u: calc(100cqw / 1280); position: relative; height: calc(480 * var(--u)) }
+.editor .ink { position: absolute; inset: 0; width: 100%; height: 100% }
+.file { position: absolute; left: calc(96 * var(--u)); top: calc(22 * var(--u)); font-size: max(13px, calc(18 * var(--u))); color: #8d9099 }
+.run { position: absolute; right: calc(96 * var(--u)); top: calc(16 * var(--u)); height: calc(40 * var(--u)); padding: 0 calc(20 * var(--u)); border-radius: calc(9 * var(--u)); background: #e9eaec; color: #17181b; font-size: calc(17 * var(--u)); font-weight: 600; line-height: calc(40 * var(--u)) }
+.code { position: absolute; left: calc(96 * var(--u)); top: calc(88 * var(--u)); font: 500 calc(26 * var(--u))/calc(52 * var(--u)) "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; color: #d9dbe0; white-space: pre }
+.code i { font-style: normal; display: inline-block; width: calc(54 * var(--u)); color: #5b5f6a; font-size: .77em; line-height: 1 }
+.code em { font-style: normal; color: #8fb3d9 }
+.code b { font-weight: inherit; color: #d8c39a }
+.out { position: absolute; right: calc(96 * var(--u)); top: calc(88 * var(--u)); bottom: 0; width: calc(250 * var(--u)); padding-left: calc(36 * var(--u)); border-left: 1px solid #2b2e35; font-size: calc(18 * var(--u)); line-height: calc(52 * var(--u)); color: #8d9099 }
+.out strong { display: block; font: 500 calc(26 * var(--u))/calc(52 * var(--u)) "SF Mono", SFMono-Regular, Menlo, Consolas, monospace; color: #f5f4f2 }
+.cursor { position: absolute; left: calc(1160 * var(--u)); top: calc(42 * var(--u)); width: calc(34 * var(--u)) }
+@keyframes travel { from { transform: translate(calc(-420 * var(--u)), calc(210 * var(--u))) } }
+@keyframes press { 40% { transform: scale(.94); background: #c9cbd0 } }
+.motion .pause:not(.in) :is(.cursor, .out strong) { opacity: 0 }
+.motion .pause.in .cursor { animation: show .3s var(--end) both, travel .9s calc(var(--end) + .2s) cubic-bezier(.5, 0, .2, 1) both }
+.motion .pause.in .run { animation: press .25s calc(var(--end) + 1.2s) }
+.motion .pause.in .out strong { animation: show .01s calc(var(--end) + 1.5s) both }
+
+/* 3 工具 */
+.tools { background: var(--ground); padding: 132px 0 140px }
+.tools .bar { width: min(1118px, 100vw - 24px); height: auto; margin: 72px auto 0 }
+.marks { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); width: min(1084px, 100vw - 40px); margin: 44px auto 0; text-align: center }
+.marks .ink { width: 100%; height: auto }
+.marks li > span { display: block; margin-top: 6px; font-size: 17px; font-weight: 500 }
+.marks text.word { font-weight: 500; fill: var(--ink) }
+kbd { font: inherit; font-weight: 400; color: var(--soft); margin-left: 4px }
+
+/* 4 淡出：三笔依次画完，各留 3 秒，再用 0.5 秒淡出，和应用里选 3 秒时一样。 */
+.fade { background: #000; padding: 132px 0 120px }
+.moons { display: grid; grid-template-columns: repeat(3, 1fr); width: min(1152px, 100%); margin: 60px auto 0 }
+figure { position: relative; text-align: center }
+figure img { width: 60%; height: auto; margin: 11% auto }
+figure .ink { position: absolute; left: 10%; top: 0; width: 80% }
+figcaption { color: #8d8f96; font-size: 17px; margin-top: -8px }
+figure:nth-child(1) .s { opacity: 0 }
+figure:nth-child(2) .s { opacity: .46 }
+@keyframes mark {
+  0% { stroke-dashoffset: 1; opacity: 0 } .5% { opacity: 1 }
+  7.5% { stroke-dashoffset: 0 } 44.5% { stroke-dashoffset: 0; opacity: 1 } 50.5%, to { stroke-dashoffset: 0; opacity: 0 }
+}
+.motion .fade.in figure .s { stroke-dasharray: 1 2; animation: mark 8.1s calc(.4s + var(--n) * 1.8s) infinite both; animation-play-state: paused }
+.motion .fade.near figure .s { animation-play-state: running }
+figure:nth-child(1) { --n: 0 } figure:nth-child(2) { --n: 1 } figure:nth-child(3) { --n: 2 }
+
+/* 5 白板：底色和点阵与应用一致，深色模式用应用里的深色板。 */
+.board { padding: 132px 0 110px; background: var(--paper) radial-gradient(var(--dot) 1.2px, transparent 1.5px) 50% 24px / 34.67px 34.67px }
+.sketch { width: min(1179px, 100vw - 60px); margin: 56px auto 0 }
+.sketch .ink { width: 100%; height: auto }
+
+/* 6 图层 */
+.private { background: #0c0d0f; padding-top: 132px }
+.layers { --u: calc(100cqw / 1280); position: relative; height: calc(600 * var(--u)); perspective: calc(2600 * var(--u)); perspective-origin: 50% -30% }
+.plane { position: absolute; left: calc(190 * var(--u)); top: calc(26 * var(--u)); width: calc(900 * var(--u)); height: calc(562.5 * var(--u)); border-radius: calc(12 * var(--u)); transform: translateY(calc(var(--y) * var(--u))) rotateX(56deg) rotateZ(-20deg); transition: transform 1.4s .2s cubic-bezier(.3, 0, .1, 1) }
+.base { --y: 92; background: url(images/bridge.webp) center/cover }
+.sheet { --y: -18; background: rgba(255, 255, 255, .1); border: 1.5px solid rgba(255, 255, 255, .55) }
+.motion .private:not(.in) .plane { --y: 50 }
+.sheet .bar { position: absolute; left: 50%; top: 0; width: 69.2%; transform: translateX(-50%) }
+.sheet .ink { position: absolute; inset: 0; width: 100%; height: 100% }
+.motion .private .ink :is(.s, .t) { opacity: 1 !important; animation: none !important; stroke-dasharray: none !important }
+
+/* 7 价格 */
+.price { background: var(--ground); padding: 150px 0 150px }
+.say .note { font-size: 15px; margin-top: 44px }
+footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px; padding: 26px 20px 34px; font-size: 14px; color: var(--soft); border-top: 1px solid var(--rule) }
+footer a { text-decoration: none }
+footer a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .25em }
+
+@media (max-width: 1080px) {
+  .hero { height: calc(452px + 36.8vw) }
+  .hero .bar { top: 64px }
+  .hero .say { padding-top: 98px }
+}
+@media (max-width: 700px) {
+  body { font-size: 17px }
+  .say br { display: none }
+  nav { padding: 0 18px }
+  .hero { height: 742px }
+  html[lang=en] .hero { height: 776px }
+  .hero .say { padding-top: 78px }
+  .photo { width: 820px }
+  h1 { font-size: clamp(38px, 11.6vw, 52px) }
+  h2 { font-size: clamp(29px, 8.7vw, 40px) }
+  .pause, .tools, .fade, .board, .private { padding-top: 92px }
+  .tools { padding-bottom: 92px }
+  .price { padding: 104px 0 }
+  /* 画面放大，只留有笔迹的那一段。 */
+  .pane { margin-top: 48px }
+  .pane .stage { width: 760px; margin-left: -37px }
+  .editor { height: calc(560 * var(--u)) }
+  .editor .ink { height: calc(480 * var(--u)) }
+  .run { right: auto; left: calc(588 * var(--u)) }
+  .cursor { left: calc(634 * var(--u)) }
+  .out { left: calc(96 * var(--u)); right: auto; top: calc(420 * var(--u)); bottom: auto; width: calc(560 * var(--u)); padding: calc(8 * var(--u)) 0 0; border-left: 0; border-top: 1px solid #2b2e35; display: flex; gap: calc(28 * var(--u)); font-size: 13px }
+  @keyframes travel { from { transform: translate(-40px, 190px) } }
+  .tools .bar { margin-top: 48px }
+  .marks { grid-template-columns: repeat(3, 1fr); row-gap: 26px; margin-top: 34px }
+  .marks li > span { font-size: 15px }
+  .moons { margin-top: 40px; padding: 0 6px }
+  figcaption { font-size: 14px; margin-top: 0 }
+  .fade { padding-bottom: 84px }
+  .sketch { width: 548px; margin: 40px 0 0 14px }
+  .board { padding-bottom: 84px }
+  .private .stage { width: 640px; margin-left: calc(50vw - 320px) }
+  .layers { height: calc(660 * var(--u)) }
+}
